@@ -77,10 +77,9 @@
     panel.innerHTML =
       '<div class="rise"><p class="eyebrow">Find your clubs · ' + (s.step + 1) + ' of ' + total() + '</p><h1 tabindex="-1">' + esc(st.q) + '</h1></div>' +
       '<div class="tiles rise">' + tiles + '</div>' +
-      '<div class="quiz-foot">' +
+       '<div class="quiz-foot">' +
         (s.step > 0 ? '<button class="link-btn" type="button" data-back style="padding-left:0;display:inline-flex;gap:4px;align-items:center">' + icon('left') + 'Back</button>' : '') +
         (s.step > 0 ? '<button class="link-btn" type="button" data-skip>Skip this one</button>' : '') +
-        '<span class="privacy">Your answers stay on your device.</span>' +
       '</div>';
   }
 
