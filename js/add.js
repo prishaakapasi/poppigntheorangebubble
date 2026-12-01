@@ -3,7 +3,7 @@
    Each question is marked Fact or Your take, so pages can keep the two apart. */
 (function () {
   window.POP_ODUS_READY.then(function () {
-    var P = window.Pop, D = window.POP_DATA, app = document.getElementById('app');
+   
   var P = window.Pop, D = window.POP_DATA, app = document.getElementById('app');
   var esc = P.escapeHtml, icon = P.icon;
   var params = new URLSearchParams(location.search);
@@ -278,6 +278,79 @@
       s.proofFile = proof.files[0];
     }
   }
+   
+  // Handle navigation and selection buttons.
+  app.addEventListener('click', function (ev) {
+
+    var typeButton = ev.target.closest('[data-type]');
+
+    if (typeButton) {
+      s.type = typeButton.getAttribute('data-type');
+      s.target = null;
+      s.targetName = '';
+      s.connection = null;
+      s.answers = {};
+      s.proofFile = null;
+      s.error = '';
+      s.step = 1;
+      return render();
+    }
+
+    var targetButton = ev.target.closest('[data-target]');
+
+    if (targetButton) {
+      setTarget(
+        targetButton.getAttribute('data-target'),
+        targetButton.getAttribute('data-name')
+      );
+
+      s.connection = null;
+      s.answers = {};
+      s.proofFile = null;
+      s.error = '';
+      s.step = 2;
+      return render();
+    }
+
+    var connectionButton = ev.target.closest('[data-conn]');
+
+    if (connectionButton) {
+      s.connection = connectionButton.getAttribute('data-conn');
+      s.error = '';
+
+      if (s.connection !== 'member') {
+        s.proofFile = null;
+      }
+
+      s.step = 3;
+      return render();
+    }
+
+    if (ev.target.closest('[data-back]')) {
+      keepTyped();
+      s.error = '';
+      s.step = Math.max(0, s.step - 1);
+      return render();
+    }
+
+    if (ev.target.closest('[data-again]')) {
+      s = {
+        step: 0,
+        type: null,
+        target: null,
+        targetName: '',
+        connection: null,
+        answers: {},
+        classYear: '',
+        proofFile: null,
+        error: '',
+        sending: false
+      };
+
+      return render();
+    }
+
+  });
 
    app.addEventListener('input', function (ev) {
     var box = document.getElementById('matches');
