@@ -1012,7 +1012,52 @@
 
           '</div>';
       }
+      
+      // Report the currently displayed student contribution.
 
+      var reportParams = new URLSearchParams({
+
+        type: 'report',
+
+        club: C.name,
+
+        target: id,
+
+        content: [
+
+          c.label,
+
+          c.title,
+
+          c.quote || c.text
+
+        ].filter(Boolean).join('\n\n').slice(0, 1500),
+
+        submission: c.submissionId || ''
+
+      });
+
+      card.insertAdjacentHTML(
+
+        'beforeend',
+
+        '<div style="padding:0 24px 18px">' +
+
+          '<a href="feedback.html?' +
+
+            esc(reportParams.toString()) +
+
+            '" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:inherit;opacity:0.7;text-decoration:underline">' +
+
+            icon('flag') +
+
+            'Report this content' +
+
+          '</a>' +
+
+        '</div>'
+
+      );
       section.querySelectorAll('.dots span')
         .forEach(function (d, k) {
 
@@ -1455,6 +1500,7 @@
               }
 
               extra.push({
+                 submissionId: s.id || '',
 
                 icon: a.kind === 'fact'
                   ? 'key'
