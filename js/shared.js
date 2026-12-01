@@ -2,6 +2,7 @@
    Plain script (no build step), so the site works by opening index.html. */
 (function () {
   var ICONS = {
+    flag: '<path d="M5 21V3M5 4h14l-3 5 3 5H5"/>',
     chat: '<path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 21l1.4-4.4A8.5 8.5 0 1 1 20.5 12z"/>',
     users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.8c1.8.7 3 2.4 3.5 5.2"/>',
     compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
@@ -70,10 +71,11 @@
   }
 
   var LINKS = [
-        { label: 'Clubs', href: 'clubs.html', icon: 'users', id: 'clubs' },
-    { label: 'Find your clubs', href: 'quiz.html', icon: 'compass', id: 'quiz' },
-    { label: 'Explore the Street', href: 'clubs.html?view=street', icon: 'pin', id: 'street' }
-  ];
+  { label: 'Clubs', href: 'clubs.html', icon: 'users', id: 'clubs' },
+  { label: 'Find your clubs', href: 'quiz.html', icon: 'compass', id: 'quiz' },
+  { label: 'Explore the Street', href: 'clubs.html?view=street', icon: 'pin', id: 'street' },
+  { label: 'Feedback', href: 'feedback.html', icon: 'chat', id: 'feedback' }
+];
 
   var LOGO = '<a class="logo" href="index.html" aria-label="pop, home"><span>p</span>' +
     bubble({ stroke: 6 }) + '<span>p</span></a>';
