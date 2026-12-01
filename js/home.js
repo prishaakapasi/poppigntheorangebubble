@@ -40,6 +40,17 @@
 
   showBubble();
 
-  var browse = document.getElementById('browse');
-  if (browse && window.POP_ORGS) browse.textContent = 'Browse all ' + window.POP_ORGS.length + ' groups';
+   var browse = document.getElementById('browse');
+
+  if (browse && window.POP_ODUS_READY) {
+    window.POP_ODUS_READY
+      .then(function (rows) {
+        browse.textContent =
+          'Browse all ' + rows.length + ' groups';
+      })
+      .catch(function (error) {
+        console.error('ODUS loading error:', error);
+        browse.textContent = 'Browse all groups';
+      });
+  }
 })();
