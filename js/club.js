@@ -267,9 +267,9 @@
         '</div></div>';
       officialSection.hidden = false;
     })
-    .catch(function () {
-      // Keep the rest of the club page working if the official data file is unavailable.
-    });
+    .catch(function (error) {
+      console.error('ODUS loading error:', error);
+   });
 
   // Pull in approved student submissions for this club.
   var CONNECTION = { member: 'member', former: 'former member', applied: 'went through bicker/apps', friends: 'friends with members', outside: 'non-member', took: 'took the class', taking: 'taking the class' };
