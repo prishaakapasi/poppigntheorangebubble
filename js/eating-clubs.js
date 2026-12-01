@@ -38,6 +38,9 @@ window.POP_EATING_OFFICIAL = [
     aliases: ['Cap', 'Cap & Gown', 'Cap and Gown', 'The Cap and Gown Club'],
     membership: 'Bicker',
     selective: true,
+   address: '61 Prospect Avenue",
+      members: 195,
+   
 
     description: 'Cap and Gown emphasizes community across different backgrounds, extracurricular activities and interests. Members participate in themed events, formals, affinity groups and recurring members-only social activities. Its bicker process involves conversations and activities with current members.',
 
