@@ -247,9 +247,23 @@
       })[0];
       if (!official) return;
 
-      var status = typeof official.selective === 'boolean'
-        ? (official.selective ? 'Selective' : 'Open')
-        : '';
+      var status = official.selective ? 'Selective' : 'Open';
+
+      var statusBadge = document.createElement('span');
+      statusBadge.textContent = status;
+      statusBadge.style.cssText =
+        'display:inline-block;' +
+        'padding:6px 14px;' +
+        'border-radius:20px;' +
+        'font-size:14px;' +
+        'font-weight:600;' +
+        'margin:8px 0 16px;' +
+        (official.selective
+          ? 'background:#fff0dc;color:#a64b00;'
+          : 'background:#e5f5e9;color:#216e39;');
+
+document.querySelector('.club-head h1')
+  .insertAdjacentElement('afterend', statusBadge);
       var description = String(official.description || '')
         .replace(/_x000D_/g, '\n')
         .trim();
@@ -259,7 +273,7 @@
       officialSection.innerHTML =
         '<div class="card"><div class="card-inner">' +
           '<p class="eyebrow">Official ODUS information</p>' +
-          (status ? '<p class="facts"><span class="kind fact">' + esc(status) + '</span></p>' : '') +
+          
           (description
             ? '<h2 class="statement" style="font-weight:400">Official description</h2>' +
               '<p class="card-text">' + esc(description).replace(/\r?\n/g, '<br>') + '</p>'
