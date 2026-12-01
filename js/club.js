@@ -9,12 +9,58 @@
   var EATING = {};
   D.eatingClubs.forEach(function (e) { EATING[e.id] = e; });
 
-  function row(href, iconName, name, blurb, muted) {
-    return '<a class="dir-row' + (muted ? ' muted' : '') + '" href="' + href + '">' +
-      '<span class="dir-icon">' + icon(iconName) + '</span>' +
-      '<span class="dir-text"><span class="dir-name">' + esc(name) + '</span><span class="dir-blurb">' + esc(blurb) + '</span></span>' +
-      icon('arrow') + '</a>';
+var directoryODUS = {};
+
+function directoryNameKey(value) {
+  var ignored = {
+    princeton: true,
+    university: true,
+    the: true,
+    of: true,
+    at: true
+  };
+
+  return (String(value || '').toLowerCase()
+    .match(/[a-z0-9]+/g) || [])
+    .filter(function (word) {
+      return !ignored[word];
+    })
+    .sort()
+    .join(' ');
+}
+
+function directoryBadge(name) {
+  var official = directoryODUS[directoryNameKey(name)];
+
+  if (!official || typeof official.selective !== 'boolean') {
+    return '';
   }
+
+  var status = official.selective ? 'Selective' : 'Open';
+
+  var colors = official.selective
+    ? 'background:#fff0dc;color:#a64b00;'
+    : 'background:#e5f5e9;color:#216e39;';
+
+  return '<span style="display:inline-block;' +
+    'padding:3px 9px;' +
+    'border-radius:20px;' +
+    'font-size:11px;' +
+    'font-weight:600;' +
+    'margin-left:8px;' +
+    colors + '">' + status + '</span>';
+}
+function row(href, iconName, name, blurb, muted) {
+  return '<a class="dir-row' + (muted ? ' muted' : '') + '" href="' + href + '">' +
+    '<span class="dir-icon">' + icon(iconName) + '</span>' +
+    '<span class="dir-text">' +
+      '<span class="dir-name">' +
+        esc(name) + directoryBadge(name) +
+      '</span>' +
+      '<span class="dir-blurb">' + esc(blurb) + '</span>' +
+    '</span>' +
+    icon('arrow') + '</a>';
+}
 
   function head(eyebrow, title, lead) {
     return '<div class="club-head"><p class="eyebrow">' + esc(eyebrow) + '</p><h1>' + esc(title) + '</h1>' +
@@ -127,7 +173,25 @@
       if (ev.target.closest('#all-info')) { setCat('info'); window.scrollTo(0, 0); }
     });
     setCat(view.cat);
-    return;
+
+   fetch('js/odus-clubs.json')
+     .then(function (r) {
+       if (!r.ok) throw new Error('ODUS data unavailable');
+       return r.json();
+     })
+     .then(function (rows) {
+       rows.forEach(function (item) {
+         directoryODUS[directoryNameKey(item.name)] = item;
+       });
+   
+       featured = pickFeatured();
+       show();
+     })
+     .catch(function (error) {
+       console.error('Directory ODUS error:', error);
+     });
+   
+   return;
   }
 
   // ---- One club ----
