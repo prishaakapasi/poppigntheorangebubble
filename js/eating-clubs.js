@@ -76,14 +76,6 @@ window.POP_EATING_OFFICIAL = [
     profile: 'https://princetoneatingclubs.org/portfolio-item/charter-club/'
   },
 
-  {
-    name: 'Cloister Inn',
-    aliases: ['Cloister', 'Cloister Inn Club'],
-    membership: 'Sign-in',
-    selective: false,
-
-    profile: 'https://princetoneatingclubs.org/portfolio-item/cloister-inn/'
-  },
 
   {
     name: 'Colonial Club',
