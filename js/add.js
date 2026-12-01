@@ -2,6 +2,8 @@
    What you're writing about + your connection to it = only the questions you can answer.
    Each question is marked Fact or Your take, so pages can keep the two apart. */
 (function () {
+  window.POP_ODUS_READY.then(function () {
+    var P = window.Pop, D = window.POP_DATA, app = document.getElementById('app');
   var P = window.Pop, D = window.POP_DATA, app = document.getElementById('app');
   var esc = P.escapeHtml, icon = P.icon;
   var params = new URLSearchParams(location.search);
@@ -60,10 +62,7 @@
     ]
   };
 
-  var GROUPS = [
-    { id: 'dance', name: 'Naacho or Princeton Bhangra' },
-    { id: 'acappella', name: 'An a cappella or singing group' }
-  ];
+  
 
   var s = {
     step: 0,
@@ -78,12 +77,11 @@
     sending: false
   };
 
-  var slug = P.slug,
-      ORGS = window.POP_ORGS || [],
-      PAGES = window.POP_ORG_PAGES || {};
+   var slug = P.slug,
+      ORGS = window.POP_ORGS || [];
 
   function orgId(name) {
-    return PAGES[name] || slug(name);
+    return slug(name);
   }
 
   function setTarget(id, name) {
@@ -92,37 +90,30 @@
   }
 
   // Arriving from a club page: skip the first two steps.
+    // Arriving from a club page: skip the first two steps.
   (function prefill() {
-    var type = params.get('type'), target = params.get('target');
+    var type = params.get('type'),
+        target = params.get('target');
 
     if (!CONNECTIONS[type]) return;
 
     s.type = type;
     s.step = 1;
 
-    var e = D.eatingClubs.filter(function (x) {
+    var e = D.eatingClubs.find(function (x) {
       return x.id === target;
-    })[0];
-
-    var g = GROUPS.filter(function (x) {
-      return x.id === target;
-    })[0];
+    });
 
     if (type === 'eating' && e) {
       setTarget(e.id, e.name);
       s.step = 2;
     }
 
-    if (type === 'club' && g) {
-      setTarget(g.id, D.clubs[g.id].name);
-      s.step = 2;
-    }
+    var o = ORGS.find(function (x) {
+      return orgId(x[0]) === target;
+    });
 
-    var o = ORGS.filter(function (x) {
-      return slug(x[0]) === target;
-    })[0];
-
-    if (type === 'club' && !g && o) {
+    if (type === 'club' && o) {
       setTarget(orgId(o[0]), o[0]);
       s.step = 2;
     }
@@ -172,11 +163,11 @@
       body = '<form class="field" data-other><label for="other">' +
         (isClass ? 'Course code or name' : 'Search for the club or group') +
         '</label>' +
-        '<div class="field-row"><input id="other" type="text" maxlength="80" autocomplete="off" placeholder="' +
+        '<div class="field-row"><input id="other" type="text" maxlength="200" autocomplete="off" placeholder="' +
         (isClass ? 'e.g. COS 126' : 'Start typing, e.g. Triangle') +
         '">' +
         '<button class="btn pill" type="submit">Next' + icon('arrow') + '</button></div>' +
-        (isClass ? '' : '<p class="hint">Can’t find it? Type its full name and press Next.</p>') +
+        (isClass ? '' : '<p class="hint">Search for an official ODUS organization and select it from the results.</p><p class="form-error" id="club-error" role="alert"></p>') +
         '</form>' +
         (isClass ? '' : '<div class="chips" id="matches" aria-live="polite"></div>');
     }
@@ -288,71 +279,39 @@
     }
   }
 
-  app.addEventListener('click', function (ev) {
-    var t;
-
-    if ((t = ev.target.closest('[data-type]'))) {
-      s.type = t.getAttribute('data-type');
-      s.target = null;
-      s.connection = null;
-      s.answers = {};
-      s.proofFile = null;
-      s.step = 1;
-      return render();
-    }
-
-    if ((t = ev.target.closest('[data-target]'))) {
-      setTarget(t.getAttribute('data-target'), t.getAttribute('data-name'));
-      s.step = 2;
-      return render();
-    }
-
-    if ((t = ev.target.closest('[data-conn]'))) {
-      // If they change their connection, clear the proof file.
-      s.connection = t.getAttribute('data-conn');
-      s.proofFile = null;
-      s.error = '';
-      s.step = 3;
-      return render();
-    }
-
-    if (ev.target.closest('[data-back]')) {
-      keepTyped();
-      s.error = '';
-      s.step = Math.max(0, s.step - 1);
-      return render();
-    }
-
-    if (ev.target.closest('[data-again]')) {
-      s = {
-        step: 0,
-        type: null,
-        target: null,
-        targetName: '',
-        connection: null,
-        answers: {},
-        classYear: '',
-        proofFile: null,
-        error: '',
-        sending: false
-      };
-      return render();
-    }
-  });
-
-  app.addEventListener('input', function (ev) {
+   app.addEventListener('input', function (ev) {
     var box = document.getElementById('matches');
 
     if (ev.target.id !== 'other' || !box) return;
 
+    var error = document.getElementById('club-error');
+
+    if (error) error.textContent = '';
+
     var q = ev.target.value.trim().toLowerCase();
 
-    box.innerHTML = q.length < 2 ? '' :
-      ORGS.filter(function (o) {
-        return o[0].toLowerCase().indexOf(q) >= 0;
-      }).slice(0, 8).map(function (o) {
-        return '<button class="chip" type="button" data-target="' + orgId(o[0]) + '" data-name="' + esc(o[0]) + '">' + esc(o[0]) + '</button>';
-      }).join('');
+    if (q.length < 2) {
+      box.innerHTML = '';
+      return;
+    }
+
+    var matches = ORGS.filter(function (o) {
+      return o[0].toLowerCase().indexOf(q) >= 0;
+    });
+
+    if (!matches.length) {
+      box.innerHTML =
+        '<p class="hint">No matching ODUS organizations found.</p>';
+      return;
+    }
+
+    box.innerHTML = matches.slice(0, 15).map(function (o) {
+      return '<button class="chip" type="button" ' +
+        'data-target="' + esc(orgId(o[0])) + '" ' +
+        'data-name="' + esc(o[0]) + '">' +
+        esc(o[0]) +
+        '</button>';
+    }).join('');
   });
 
   // Handle file selection.
@@ -404,18 +363,33 @@
   app.addEventListener('submit', function (ev) {
     ev.preventDefault();
 
-    if (ev.target.hasAttribute('data-other')) {
+        if (ev.target.hasAttribute('data-other')) {
       var name = document.getElementById('other').value.trim();
 
-      if (name.length < 2 || !slug(name)) return;
+      if (s.type === 'club') {
+        var exact = ORGS.find(function (o) {
+          return o[0].toLowerCase() === name.toLowerCase();
+        });
 
-      var exact = s.type === 'club' && ORGS.filter(function (o) {
-        return o[0].toLowerCase() === name.toLowerCase();
-      })[0];
+        if (!exact) {
+          var error = document.getElementById('club-error');
 
-      if (exact) name = exact[0];
+          if (error) {
+            error.textContent =
+              'Please select an official organization from the search results.';
+          }
 
-      setTarget(s.type === 'club' ? orgId(name) : slug(name), name);
+          return;
+        }
+
+        setTarget(orgId(exact[0]), exact[0]);
+
+      } else {
+        if (name.length < 2 || !slug(name)) return;
+
+        setTarget(slug(name), name);
+      }
+
       s.step = 2;
       return render();
     }
@@ -521,5 +495,16 @@
       });
   });
 
-  render(false);
+    render(false);
+
+  }).catch(function (error) {
+    console.error('ODUS loading error:', error);
+
+    var app = document.getElementById('app');
+
+    if (app) {
+      app.textContent =
+        'Unable to load the club list. Please refresh.';
+    }
+  });
 })();
