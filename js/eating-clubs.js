@@ -47,7 +47,7 @@ window.POP_EATING_OFFICIAL = [
     facilities: 'Library, sunroom, lounge spaces, Cox wing, computer room, billiards room, television room, courtyard, roof deck and outdoor dining areas.',
 
     dining: 'Breakfast, lunch and dinner, with special members-only Thursday dinners featuring different cuisines.',
-
+   website: 'https://capandgownclub.org/',
     profile: 'https://princetoneatingclubs.org/portfolio-item/cap-gown-club/'
   },
 
