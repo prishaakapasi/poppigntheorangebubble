@@ -268,26 +268,72 @@
     // STUDENT ORGANIZATION DIRECTORY
     // =========================================
 
-    if (!C) {
+   
+  if (!C) {
 
-      document.title = 'Clubs · pop';
+    document.title = 'Clubs · pop';
 
-      var CATS = {
-        open: 'Open',
-        selective: 'Selective'
-      };
+    var CATS = window.POP_ORG_CATS || {};
 
-      var catOrder = [
-        'open',
-        'selective'
-      ];
+    var catOrder = [
+      'arts',
+      'culture',
+      'business',
+      'tech',
+      'science',
+      'health',
+      'service',
+      'politics',
+      'media',
+      'sports',
+      'academic',
+      'hobbies',
+      'faith',
+      'community'
+    ];
 
-      app.innerHTML = head(
+    var initialCat = params.get('cat') || '';
 
+    var directoryView = {
+
+      q: (params.get('q') || '').slice(0, 200),
+
+      category: CATS[initialCat]
+        ? initialCat
+        : '',
+
+      membership:
+        initialCat === 'open' ||
+        initialCat === 'selective'
+          ? initialCat
+          : '',
+
+      info: initialCat === 'info',
+
+      limit: 15
+
+    };
+
+    function filterButton(attribute, value, label) {
+
+      return '<button class="chip" type="button" ' +
+
+        attribute + '="' + esc(value) + '" ' +
+
+        'aria-pressed="false">' +
+
+        esc(label) +
+
+        '</button>';
+
+    }
+
+    app.innerHTML =
+
+      head(
         'Clubs',
         'Find your people',
-        'Explore Princeton’s student organizations, discover new interests and learn from student experiences.'
-
+        'Explore Princeton’s student organizations by your interests, membership preferences or student perspectives.'
       ) +
 
       '<div class="finder">' +
@@ -296,9 +342,7 @@
 
           '<label class="sr-only" for="find">' +
 
-            'Search ' +
-            ORGS.length +
-            ' student groups' +
+            'Search student organizations' +
 
           '</label>' +
 
@@ -306,37 +350,123 @@
 
             icon('search') +
 
-            '<input id="find" type="text" autocomplete="off" placeholder="Search ' +
+            '<input id="find" type="text" ' +
+
+              'autocomplete="off" ' +
+
+              'placeholder="Search ' +
+
               ORGS.length +
-              ' student groups">' +
+
+              ' student organizations">' +
 
           '</div>' +
 
         '</div>' +
 
-        '<div class="chips" role="group" aria-label="Filter organizations" id="filters">' +
+        '<div id="filters" style="display:flex;flex-direction:column;gap:18px">' +
 
-          '<button class="chip" type="button" data-cat="info" aria-pressed="false">' +
+          // Activity categories
 
-            icon('sparkle') +
+          '<div>' +
 
-            'Has student info' +
+            '<p class="eyebrow" style="margin-bottom:10px">' +
+
+              'Explore by interest' +
+
+            '</p>' +
+
+            '<div class="chips" role="group" aria-label="Activity categories">' +
+
+              filterButton(
+                'data-category',
+                '',
+                'All interests'
+              ) +
+
+              catOrder.map(function (k) {
+
+                return filterButton(
+                  'data-category',
+                  k,
+                  CATS[k]
+                );
+
+              }).join('') +
+
+            '</div>' +
+
+          '</div>' +
+
+          // Membership filters
+
+          '<div>' +
+
+            '<p class="eyebrow" style="margin-bottom:10px">' +
+
+              'Membership' +
+
+            '</p>' +
+
+            '<div class="chips" role="group" aria-label="Membership type">' +
+
+              filterButton(
+                'data-membership',
+                '',
+                'All'
+              ) +
+
+              filterButton(
+                'data-membership',
+                'open',
+                'Open'
+              ) +
+
+              filterButton(
+                'data-membership',
+                'selective',
+                'Selective'
+              ) +
+
+            '</div>' +
+
+          '</div>' +
+
+          // Student information filter
+
+          '<div>' +
+
+            '<p class="eyebrow" style="margin-bottom:10px">' +
+
+              'Student perspectives' +
+
+            '</p>' +
+
+            '<div class="chips">' +
+
+              '<button class="chip" type="button" ' +
+
+                'data-info aria-pressed="false">' +
+
+                icon('sparkle') +
+
+                'Has student info' +
+
+              '</button>' +
+
+            '</div>' +
+
+          '</div>' +
+
+          '<button class="link-btn" type="button" ' +
+
+            'data-clear style="align-self:flex-start;padding-left:0">' +
+
+            icon('refresh') +
+
+            ' Clear filters' +
 
           '</button>' +
-
-          catOrder.map(function (k) {
-
-            return '<button class="chip" type="button" data-cat="' +
-
-              k +
-
-              '" aria-pressed="false">' +
-
-              esc(CATS[k]) +
-
-              '</button>';
-
-          }).join('') +
 
         '</div>' +
 
@@ -344,231 +474,404 @@
 
       '<div id="results" class="dir-results"></div>';
 
-      var results = document.getElementById('results');
+    var results = document.getElementById('results');
 
-      var startCat = params.get('cat') || '';
+    var filters = document.getElementById('filters');
 
-      var directoryView = {
+    var search = document.getElementById('find');
 
-        q: (params.get('q') || '').slice(0, 80),
+    search.value = directoryView.q;
 
-        cat: startCat === 'info' || CATS[startCat]
-          ? startCat
-          : '',
+    function updateButtons() {
 
-        limit: 10
+      filters.querySelectorAll('[data-category]')
 
-      };
+        .forEach(function (button) {
 
-      document.getElementById('find').value =
-        directoryView.q;
+          button.setAttribute(
 
-      function show() {
+            'aria-pressed',
 
-        var q = directoryView.q.trim().toLowerCase();
+            String(
+              button.getAttribute('data-category') ===
+              directoryView.category
+            )
 
-        var m = ORGS.filter(function (o) {
-
-          var matchesSearch =
-            !q ||
-            o.name.toLowerCase().indexOf(q) >= 0;
-
-          var matchesFilter = true;
-
-          if (directoryView.cat === 'info') {
-            matchesFilter = hasInfo(o.name);
-          }
-
-          if (directoryView.cat === 'open') {
-            matchesFilter = o.selective === false;
-          }
-
-          if (directoryView.cat === 'selective') {
-            matchesFilter = o.selective === true;
-          }
-
-          return matchesSearch && matchesFilter;
+          );
 
         });
 
-        var where = !directoryView.cat
+      filters.querySelectorAll('[data-membership]')
 
-          ? ''
+        .forEach(function (button) {
 
-          : directoryView.cat === 'info'
+          button.setAttribute(
 
-            ? ' with student info'
+            'aria-pressed',
 
-            : ' · ' + esc(CATS[directoryView.cat]);
+            String(
+              button.getAttribute('data-membership') ===
+              directoryView.membership
+            )
 
-        if (!m.length) {
+          );
 
-          results.innerHTML =
+        });
 
-            '<p class="card-text" role="status">' +
+      filters.querySelector('[data-info]')
 
-              'No organizations match' +
+        .setAttribute(
+          'aria-pressed',
+          String(directoryView.info)
+        );
 
-              (
-                q.length >= 2
-                  ? ' “' + esc(directoryView.q.trim()) + '”'
-                  : ''
-              ) +
+    }
 
-              where +
+    function show() {
 
-              '. Try a different search or membership filter.' +
+      var q = directoryView.q
+        .trim()
+        .toLowerCase();
 
-            '</p>';
+      var matches = ORGS.filter(function (o) {
 
-          return;
+        var categories = o.categories || [];
+
+        // Search names, categories and official descriptions.
+
+        var searchable = [
+
+          o.name,
+
+          o.description || '',
+
+          categories.join(' ')
+
+        ].join(' ').toLowerCase();
+
+        var matchesSearch =
+
+          !q || searchable.indexOf(q) >= 0;
+
+        // Match activity category.
+
+        var matchesCategory =
+
+          !directoryView.category ||
+
+          categories.indexOf(
+            CATS[directoryView.category]
+          ) >= 0;
+
+        // Match membership independently.
+
+        var matchesMembership = true;
+
+        if (directoryView.membership === 'open') {
+
+          matchesMembership = o.selective === false;
+
         }
 
-        var shown = m.slice(0, directoryView.limit);
+        if (directoryView.membership === 'selective') {
 
-        results.innerHTML =
+          matchesMembership = o.selective === true;
 
-          '<section class="dir-section">' +
+        }
 
-            '<p class="az-note" role="status">' +
+        // Match student information independently.
 
-              m.length +
+        var matchesInfo =
 
-              (
-                m.length === 1
-                  ? ' organization'
-                  : ' organizations'
-              ) +
+          !directoryView.info ||
 
-              where +
+          hasInfo(o.name);
 
-            '</p>' +
+        return (
 
-            '<div class="dir-list">' +
+          matchesSearch &&
 
-              shown.map(function (o) {
+          matchesCategory &&
 
-                return row(
+          matchesMembership &&
 
-                  'clubs.html?club=' +
-                    encodeURIComponent(P.slug(o.name)),
+          matchesInfo
 
-                  'users',
-
-                  o.name,
-
-                  hasInfo(o.name)
-                    ? 'Has student info'
-                    : 'Student organization',
-
-                  false,
-
-                  typeof o.selective === 'boolean'
-
-                    ? badge(
-                        o.selective ? 'Selective' : 'Open',
-                        o.selective
-                      )
-
-                    : ''
-
-                );
-
-              }).join('') +
-
-            '</div>' +
-
-            (
-              m.length > shown.length
-
-                ? '<button class="btn pill outline" type="button" id="more" style="align-self:flex-start;margin-top:16px">' +
-
-                    'Show ' +
-
-                    Math.min(10, m.length - shown.length) +
-
-                    ' more' +
-
-                  '</button>'
-
-                : ''
-            ) +
-
-          '</section>';
-      }
-
-      document.getElementById('find')
-        .addEventListener('input', function (ev) {
-
-          directoryView.q = ev.target.value;
-          directoryView.limit = 10;
-
-          show();
-
-        });
-
-      var filters = document.getElementById('filters');
-
-      function setCat(k) {
-
-        directoryView.cat = k;
-        directoryView.limit = 10;
-
-        filters.querySelectorAll('[data-cat]')
-          .forEach(function (x) {
-
-            x.setAttribute(
-
-              'aria-pressed',
-
-              String(
-                x.getAttribute('data-cat') ===
-                directoryView.cat
-              )
-
-            );
-
-          });
-
-        show();
-      }
-
-      filters.addEventListener('click', function (ev) {
-
-        var b = ev.target.closest('[data-cat]');
-
-        if (!b) return;
-
-        var k = b.getAttribute('data-cat');
-
-        setCat(
-          directoryView.cat === k ? '' : k
         );
 
       });
 
-      results.addEventListener('click', function (ev) {
+      // Alphabetical results.
 
-        if (ev.target.closest('#more')) {
+      matches.sort(function (a, b) {
 
-          directoryView.limit += 10;
-
-          show();
-        }
-
-        if (ev.target.closest('#all-info')) {
-
-          setCat('info');
-
-          window.scrollTo(0, 0);
-        }
+        return a.name.localeCompare(b.name);
 
       });
 
-      setCat(directoryView.cat);
+      updateButtons();
 
-      return;
+      if (!matches.length) {
+
+        results.innerHTML =
+
+          '<div class="card empty-card">' +
+
+            '<div class="card-inner">' +
+
+              '<p class="eyebrow">No matching organizations</p>' +
+
+              '<p class="statement">' +
+
+                'Try exploring another combination.' +
+
+              '</p>' +
+
+              '<p class="card-text">' +
+
+                'Change your search or remove one of the filters to see more organizations.' +
+
+              '</p>' +
+
+              '<button class="btn pill outline" type="button" data-reset>' +
+
+                'Clear filters' +
+
+              '</button>' +
+
+            '</div>' +
+
+          '</div>';
+
+        return;
+
+      }
+
+      var shown = matches.slice(
+        0,
+        directoryView.limit
+      );
+
+      results.innerHTML =
+
+        '<section class="dir-section">' +
+
+          '<p class="az-note" role="status">' +
+
+            'Showing ' +
+
+            shown.length +
+
+            ' of ' +
+
+            matches.length +
+
+            (
+              matches.length === 1
+                ? ' organization'
+                : ' organizations'
+            ) +
+
+          '</p>' +
+
+          '<div class="dir-list">' +
+
+            shown.map(function (o) {
+
+              var categoryText =
+
+                (o.categories || []).join(' · ');
+
+              if (!categoryText) {
+
+                categoryText = 'Student organization';
+
+              }
+
+              if (hasInfo(o.name)) {
+
+                categoryText += ' · Has student info';
+
+              }
+
+              var membershipBadge =
+
+                typeof o.selective === 'boolean'
+
+                  ? badge(
+
+                      o.selective
+                        ? 'Selective'
+                        : 'Open',
+
+                      o.selective
+
+                    )
+
+                  : '';
+
+              return row(
+
+                'clubs.html?club=' +
+
+                  encodeURIComponent(P.slug(o.name)),
+
+                'users',
+
+                o.name,
+
+                categoryText,
+
+                false,
+
+                membershipBadge
+
+              );
+
+            }).join('') +
+
+          '</div>' +
+
+          (
+            matches.length > shown.length
+
+              ? '<button class="btn pill outline" ' +
+
+                  'type="button" id="more" ' +
+
+                  'style="align-self:flex-start;margin-top:16px">' +
+
+                  'Show ' +
+
+                  Math.min(
+                    15,
+                    matches.length - shown.length
+                  ) +
+
+                  ' more' +
+
+                '</button>'
+
+              : ''
+          ) +
+
+        '</section>';
+
     }
+
+    function resetFilters() {
+
+      directoryView.q = '';
+
+      directoryView.category = '';
+
+      directoryView.membership = '';
+
+      directoryView.info = false;
+
+      directoryView.limit = 15;
+
+      search.value = '';
+
+      show();
+
+    }
+
+    search.addEventListener('input', function (ev) {
+
+      directoryView.q = ev.target.value;
+
+      directoryView.limit = 15;
+
+      show();
+
+    });
+
+    filters.addEventListener('click', function (ev) {
+
+      var categoryButton =
+
+        ev.target.closest('[data-category]');
+
+      if (categoryButton) {
+
+        directoryView.category =
+
+          categoryButton.getAttribute('data-category');
+
+        directoryView.limit = 15;
+
+        show();
+
+        return;
+
+      }
+
+      var membershipButton =
+
+        ev.target.closest('[data-membership]');
+
+      if (membershipButton) {
+
+        directoryView.membership =
+
+          membershipButton.getAttribute(
+            'data-membership'
+          );
+
+        directoryView.limit = 15;
+
+        show();
+
+        return;
+
+      }
+
+      if (ev.target.closest('[data-info]')) {
+
+        directoryView.info = !directoryView.info;
+
+        directoryView.limit = 15;
+
+        show();
+
+        return;
+
+      }
+
+      if (ev.target.closest('[data-clear]')) {
+
+        resetFilters();
+
+      }
+
+    });
+
+    results.addEventListener('click', function (ev) {
+
+      if (ev.target.closest('#more')) {
+
+        directoryView.limit += 15;
+
+        show();
+
+        return;
+
+      }
+
+      if (ev.target.closest('[data-reset]')) {
+
+        resetFilters();
+
+      }
+
+    });
+
+    show();
+
+    return;
+
+  }
 
     // =========================================
     // INDIVIDUAL CLUB PAGE
