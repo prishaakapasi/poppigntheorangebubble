@@ -1,7 +1,9 @@
 /* Clubs: a directory (clubs.html), the eating clubs on the Street
    (clubs.html?view=street), or one club, one card at a time (clubs.html?club=<id>).
    Club pages also pull in approved "Add what you know" submissions. */
+
 (function () {
+  window.POP_ODUS_READY.then(function () {
   var P = window.Pop, D = window.POP_DATA, CLUBS = D.clubs, app = document.getElementById('app');
   var esc = P.escapeHtml, icon = P.icon;
   var params = new URLSearchParams(location.search);
@@ -30,13 +32,18 @@ function directoryNameKey(value) {
 }
 
 function directoryBadge(name) {
-  var official = directoryODUS[directoryNameKey(name)];
+  var official = window.POP_ODUS.find(function (club) {
+    return club.name === name;
+  });
 
-  if (!official || typeof official.selective !== 'boolean') {
+  if (!official ||
+      typeof official.selective !== 'boolean') {
     return '';
   }
 
-  var status = official.selective ? 'Selective' : 'Open';
+  var status = official.selective
+    ? 'Selective'
+    : 'Open';
 
   var colors = official.selective
     ? 'background:#fff0dc;color:#a64b00;'
@@ -80,7 +87,22 @@ function row(href, iconName, name, blurb, muted) {
   }
 
   // ---- Directory ----
-  var C = CLUBS[id];
+var officialClub = window.POP_ODUS.find(function (club) {
+  return P.slug(club.name) === id;
+});
+
+var C = CLUBS[id];
+
+if (officialClub) {
+  C = Object.assign({}, C || {}, {
+    name: officialClub.name,
+    category: 'Student organization',
+    vibe: '',
+    facts: C && C.facts ? C.facts.slice() : [],
+    cards: C && C.cards ? C.cards.slice() : [],
+    generated: !C
+  });
+}
   if (!C && EATING[id]) {
     // Eating club with no hand-written page yet: built from submissions.
     C = { category: 'Eating club', name: EATING[id].name, vibe: 'What students say about ' + EATING[id].name + ', added through “Add what you know.”', facts: [], cards: [], generated: true };
@@ -94,8 +116,12 @@ function row(href, iconName, name, blurb, muted) {
   }
   if (!C) {
     document.title = 'Clubs · pop';
-    var CATS = window.POP_ORG_CATS || {};
-    var catOrder = ['arts', 'culture', 'business', 'tech', 'science', 'politics', 'media', 'hobbies', 'sports', 'other'].filter(function (k) { return CATS[k]; });
+    var CATS = {
+        open: 'Open',
+        selective: 'Selective'
+      };
+
+    var catOrder = ['open', 'selective'];
     // "Start here": six pages with student info, mixed across categories and reshuffled on each visit.
     var eatingIds = {};
     D.eatingClubs.forEach(function (e) { eatingIds[e.id] = true; });
@@ -131,7 +157,7 @@ function row(href, iconName, name, blurb, muted) {
     document.getElementById('find').value = view.q;
     function show() {
       var q = view.q.trim().toLowerCase();
-      if (q.length < 2 && !view.cat) {
+      if (false) {
         results.innerHTML = '<section class="dir-section"><h2 class="dir-title">Start here: a few groups students have written about</h2><div class="dir-list">' + featured + '</div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:16px;align-items:center">' +
           '<button class="btn pill outline" type="button" id="all-info">' + icon('sparkle') + 'See all ' + infoCount + ' with student info</button>' +
@@ -140,8 +166,32 @@ function row(href, iconName, name, blurb, muted) {
         return;
       }
       var m = ORGS.filter(function (o) {
-        return (!view.cat || (view.cat === 'info' ? hasInfo(o[0]) : o[2] === view.cat)) && (q.length < 2 || o[0].toLowerCase().indexOf(q) >= 0);
-      });
+  var official = window.POP_ODUS.find(function (club) {
+    return club.name === o[0];
+  });
+
+  var matchesSearch =
+    q.length < 2 ||
+    o[0].toLowerCase().indexOf(q) >= 0;
+
+  var matchesFilter = true;
+
+  if (view.cat === 'info') {
+    matchesFilter = hasInfo(o[0]);
+  }
+
+  if (view.cat === 'open') {
+    matchesFilter =
+      official && official.selective === false;
+  }
+
+  if (view.cat === 'selective') {
+    matchesFilter =
+      official && official.selective === true;
+  }
+
+  return matchesSearch && matchesFilter;
+});
       m = m.filter(function (o) { return hasInfo(o[0]); }).concat(m.filter(function (o) { return !hasInfo(o[0]); }));
       var where = !view.cat ? '' : view.cat === 'info' ? ' with student info' : ' in ' + esc(CATS[view.cat]);
       if (!m.length) {
@@ -173,24 +223,6 @@ function row(href, iconName, name, blurb, muted) {
       if (ev.target.closest('#all-info')) { setCat('info'); window.scrollTo(0, 0); }
     });
     setCat(view.cat);
-
-   fetch('js/odus-clubs.json')
-     .then(function (r) {
-       if (!r.ok) throw new Error('ODUS data unavailable');
-       return r.json();
-     })
-     .then(function (rows) {
-       rows.forEach(function (item) {
-         directoryODUS[directoryNameKey(item.name)] = item;
-       });
-   
-       featured = pickFeatured();
-       show();
-     })
-     .catch(function (error) {
-       console.error('Directory ODUS error:', error);
-     });
-   
    return;
   }
 
@@ -291,64 +323,60 @@ function row(href, iconName, name, blurb, muted) {
   buildSection();
 
   // Pull in the official ODUS description and selectivity from js/odus-clubs.json.
-  // The name matcher ignores generic words and word order (e.g. "ACM Group, Princeton"
-  // still matches "Princeton ACM Group"). If no safe match exists, this section stays hidden.
-  function officialNameKey(value) {
-    var ignored = { princeton: true, university: true, the: true, of: true, at: true };
-    return (String(value || '').toLowerCase().match(/[a-z0-9]+/g) || [])
-      .filter(function (word) { return !ignored[word]; })
-      .sort()
-      .join(' ');
-  }
+ if (officialClub) {
+  var status = officialClub.selective
+    ? 'Selective'
+    : 'Open';
 
-  fetch('js/odus-clubs.json')
-    .then(function (r) { return r.ok ? r.json() : []; })
-    .then(function (rows) {
-      var wanted = officialNameKey(C.name);
-      if (!wanted || !Array.isArray(rows)) return;
-      var official = rows.filter(function (item) {
-        return officialNameKey(item.name) === wanted;
-      })[0];
-      if (!official) return;
+  var statusBadge = document.createElement('span');
 
-      var status = official.selective ? 'Selective' : 'Open';
+  statusBadge.textContent = status;
 
-      var statusBadge = document.createElement('span');
-      statusBadge.textContent = status;
-      statusBadge.style.cssText =
-        'display:inline-block;' +
-        'padding:6px 14px;' +
-        'border-radius:20px;' +
-        'font-size:14px;' +
-        'font-weight:600;' +
-        'margin:8px 0 16px;' +
-        (official.selective
-          ? 'background:#fff0dc;color:#a64b00;'
-          : 'background:#e5f5e9;color:#216e39;');
+  statusBadge.style.cssText =
+    'display:inline-block;' +
+    'padding:6px 14px;' +
+    'border-radius:20px;' +
+    'font-size:14px;' +
+    'font-weight:600;' +
+    'margin:8px 0 16px;' +
+    (officialClub.selective
+      ? 'background:#fff0dc;color:#a64b00;'
+      : 'background:#e5f5e9;color:#216e39;');
 
-document.querySelector('.club-head h1')
-  .insertAdjacentElement('afterend', statusBadge);
-      var description = String(official.description || '')
-        .replace(/_x000D_/g, '\n')
-        .trim();
-      if (!status && !description) return;
+  document.querySelector('.club-head h1')
+    .insertAdjacentElement('afterend', statusBadge);
 
-      var officialSection = document.getElementById('official-section');
-      officialSection.innerHTML =
-        '<div class="card"><div class="card-inner">' +
-          '<p class="eyebrow">Official ODUS information</p>' +
-          
-          (description
-            ? '<h2 class="statement" style="font-weight:400">Official description</h2>' +
-              '<p class="card-text">' + esc(description).replace(/\r?\n/g, '<br>') + '</p>'
-            : '') +
-        '</div></div>';
-      officialSection.hidden = false;
-    })
-    .catch(function (error) {
-      console.error('ODUS loading error:', error);
-   });
+  var description = String(
+    officialClub.description || ''
+  )
+    .replace(/_x000D_/g, '\n')
+    .replace(/‚Äô/g, '’')
+    .replace(/‚Äú/g, '“')
+    .replace(/‚Äù/g, '”')
+    .replace(/‚Äì/g, '–')
+    .replace(/‚Äî/g, '—')
+    .trim();
 
+  var officialSection =
+    document.getElementById('official-section');
+
+  officialSection.innerHTML =
+    '<div class="card">' +
+      '<div class="card-inner">' +
+        '<p class="eyebrow">' +
+          'Official ODUS information' +
+        '</p>' +
+        '<h2 class="statement" style="font-weight:400">' +
+          'Official description' +
+        '</h2>' +
+        '<p class="card-text">' +
+          esc(description).replace(/\r?\n/g, '<br>') +
+        '</p>' +
+      '</div>' +
+    '</div>';
+
+  officialSection.hidden = false;
+}
   // Pull in approved student submissions for this club.
   var CONNECTION = { member: 'member', former: 'former member', applied: 'went through bicker/apps', friends: 'friends with members', outside: 'non-member', took: 'took the class', taking: 'taking the class' };
   fetch(D.apiBase + '/api/approved?target=' + encodeURIComponent(id))
@@ -372,4 +400,14 @@ document.querySelector('.club-head h1')
       buildSection();
     })
     .catch(function () { /* offline or no backend: the hand-written cards still show */ });
+  }).catch(function (error) {
+    console.error('Club page loading error:', error);
+
+    var app = document.getElementById('app');
+
+    if (app) {
+      app.textContent =
+        'Unable to load the club directory. Please refresh.';
+    }
+  });
 })();
