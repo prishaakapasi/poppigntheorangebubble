@@ -67,8 +67,17 @@ async function rateLimit(name, req, max, windowSec) {
 function isAdmin(req) {
   const want = process.env.ADMIN_KEY || '';
   const got = String(req.headers['x-admin-key'] || '');
-  if (want.length < 8 || got.length !== want.length) return false;
-  return crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want));
+
+  if (want.length < 8) return false;
+
+  const expected = Buffer.from(want, 'utf8');
+  const provided = Buffer.from(got, 'utf8');
+
+  if (expected.length !== provided.length) {
+    return false;
+  }
+
+  return crypto.timingSafeEqual(provided, expected);
 }
 
 async function getMany(ids) {
