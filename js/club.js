@@ -535,7 +535,7 @@
 
       var matches = ORGS.filter(function (o) {
 
-        var categories = o.categories || [];
+        var categories = Array.isArray(o.categories) ? o.categories : [];
 
         // Search names, categories and official descriptions.
 
@@ -680,7 +680,7 @@
 
               var categoryText =
 
-                (o.categories || []).join(' · ');
+                (Array.isArray(o.categories) ? o.categories : []).join(' · ');
 
               if (!categoryText) {
 
@@ -1902,7 +1902,7 @@
     console.error('Club page error:', error);
 
     app.textContent =
-      'Unable to load the club directory. Please refresh.';
+      'Unable to load the club directory: ' + (error && error.message ? error.message : String(error));
 
   });
 
