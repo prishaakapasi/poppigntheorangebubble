@@ -161,7 +161,8 @@
       '<p class="vibe">' + esc(C.vibe) + '</p>' +
       '<p class="facts" id="facts" style="display:flex;flex-wrap:wrap;gap:8px 20px"></p>' +
     '</div>' +
-    '<section aria-label="About this club" id="cards-section"></section>' +
+    '<section id="official-section" aria-label="Official ODUS information" hidden></section>' +
+    '<section aria-label="Student information" id="cards-section"></section>' +
     '<div style="display:flex;flex-wrap:wrap;gap:12px 28px">' +
       siteLinks() +
       '<a class="ask-link" href="' + addHref + '" style="display:inline-flex;align-items:center;gap:8px">' + icon('plus') + 'Know this ' + (isEating ? 'club' : 'group') + '? Add what you know</a>' +
@@ -224,6 +225,51 @@
 
   renderFacts();
   buildSection();
+
+  // Pull in the official ODUS description and selectivity from js/odus-clubs.json.
+  // The name matcher ignores generic words and word order (e.g. "ACM Group, Princeton"
+  // still matches "Princeton ACM Group"). If no safe match exists, this section stays hidden.
+  function officialNameKey(value) {
+    var ignored = { princeton: true, university: true, the: true, of: true, at: true };
+    return (String(value || '').toLowerCase().match(/[a-z0-9]+/g) || [])
+      .filter(function (word) { return !ignored[word]; })
+      .sort()
+      .join(' ');
+  }
+
+  fetch('js/odus-clubs.json')
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (rows) {
+      var wanted = officialNameKey(C.name);
+      if (!wanted || !Array.isArray(rows)) return;
+      var official = rows.filter(function (item) {
+        return officialNameKey(item.name) === wanted;
+      })[0];
+      if (!official) return;
+
+      var status = typeof official.selective === 'boolean'
+        ? (official.selective ? 'Selective' : 'Open')
+        : '';
+      var description = String(official.description || '')
+        .replace(/_x000D_/g, '\n')
+        .trim();
+      if (!status && !description) return;
+
+      var officialSection = document.getElementById('official-section');
+      officialSection.innerHTML =
+        '<div class="card"><div class="card-inner">' +
+          '<p class="eyebrow">Official ODUS information</p>' +
+          (status ? '<p class="facts"><span class="kind fact">' + esc(status) + '</span></p>' : '') +
+          (description
+            ? '<h2 class="statement" style="font-weight:400">Official description</h2>' +
+              '<p class="card-text">' + esc(description).replace(/\r?\n/g, '<br>') + '</p>'
+            : '') +
+        '</div></div>';
+      officialSection.hidden = false;
+    })
+    .catch(function () {
+      // Keep the rest of the club page working if the official data file is unavailable.
+    });
 
   // Pull in approved student submissions for this club.
   var CONNECTION = { member: 'member', former: 'former member', applied: 'went through bicker/apps', friends: 'friends with members', outside: 'non-member', took: 'took the class', taking: 'taking the class' };
