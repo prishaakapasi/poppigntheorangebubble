@@ -1,14 +1,77 @@
+[
   {
-    "name": "Turning Point USA",
-    "description": "Turning Point USA at Princeton brings conservative politics and conservative culture together. We intend to host speakers and social events because building a community matters as much as winning arguments. The goal is simple: give conservative students at Princeton a place where their views actually get a hearing. We receive funding from Turning Point USA, a national nonprofit, and from the David Network. All new members are welcome, whatever your background is. _x000D_",
+    "name": "ACM Group, Princeton",
+    "description": "ACM, the Association for Computing Machinery, is an organization dedicated to fostering communities of people interested in computer science and related interests._x000D_\n_x000D_\nWe host an annual competitive programming contest in the fall: Princeton's Computer Science Contest (COSCON), where we have problems from all sects of computer science, such as machine learning, systems, algorithms, cryptography, and more! We also host weekly reading groups on topics such as Natural Language Processing, Computer Vision, Systems, and more!  _x000D_\n_x000D_\nWe also send multiple teams to ICPC, the International Collegiate Programming Contest. Check us out at https://princeton.acm.org",
     "selective": false,
     "categories": [
-      "Politics, Law & Debate"
+      "Technology & Engineering",
+      "Academic & Professional"
     ]
   },
   {
-    "name": "Ukraine at Princeton",
-    "description": "To maintain a Ukrainian presence on campus by engaging in activism, cultural diplomacy, and community outreach, as well as creating a space for Ukrainians on campus to connect. _x000D_\n_x000D_\nThis organization is open to all Princeton University students interested in supporting our organization‚Äôs mission, regardless of identity, such as race, sex, ethnicity, national origin, or other protected characteristics.",
+    "name": "Active Minds Princeton",
+    "description": "The mission of Active Minds Princeton is to:_x000D_\n1. Create a space for Princeton students interested in organizing short-scale programming and educational initiatives about mental health broadly._x000D_\n2. Encourage Princeton students to seek out the skills and knowledge needed to advocate for their health, wellness, and well-being beyond the University context.",
+    "selective": false,
+    "categories": [
+      "Health & Medicine",
+      "Service & Advocacy"
+    ]
+  },
+  {
+    "name": "Aerial Arts Club",
+    "description": "The Aerial Arts Company is Princeton‚Äôs only aerial training and performance group. The company has been working to introduce Princeton students to the world of aerial arts since 2018. Students can explore movement, creativity, and strength through apparatuses like silks, lyra, sling, and flying pole. Whether you‚Äôre a complete beginner or have prior experience, our group focuses on building skills safely while encouraging self-expression and confidence.",
+    "selective": false,
+    "categories": [
+      "Arts & Performance",
+      "Sports & Recreation"
+    ]
+  },
+  {
+    "name": "African Students Association (PASA)",
+    "description": "Home to all people of African descent: from the continent and the diaspora! Through our programming, we strive to offer a space where we can all ‚Äúbreathe, dream, and live Africa together.‚Äù_x000D_\n_x000D_\nThis organization is open to all Princeton University students interested in supporting our organization‚Äôs mission, regardless of identity, such as race, sex, ethnicity, national origin, or other protected characteristics.",
+    "selective": false,
+    "categories": [
+      "Culture & Identity"
+    ]
+  },
+  {
+    "name": "AI at Princeton",
+    "description": "AI@Princeton is the largest undergraduate AI community at Princeton, with over 300 active members. Our mission is to empower undergrads to engage in cutting-edge AI research and engineering. We host weekly research talks and professor Q&As to expand AI literacy for the broader Princeton community. Our flagship event is AI TigerTrek, an annual trip to SF for students to connect with researchers, startups, VCs, and academics working at the frontier of AI.",
+    "selective": false,
+    "categories": [
+      "Technology & Engineering",
+      "Science & Research"
+    ]
+  },
+  {
+    "name": "Albania-Kosovo Association",
+    "description": "The Albanian-Kosovo Association (AKA) is an affinity group for the Albanian and Kosovar students of Princeton, as well as all those interested in Albanian culture! The AKA looks to build community through casual dinners, as well as cultural and social host events.",
+    "selective": false,
+    "categories": [
+      "Culture & Identity"
+    ]
+  },
+  {
+    "name": "Alexander Hamilton Society",
+    "description": "The Alexander Hamilton Society (AHS) is a non-partisan, not-for-profit, national organization that seeks to identify, educate, and launch young men and women into foreign policy and national security careers imbued with the Hamiltonian perspective of strong and principled American leadership in global affairs.",
+    "selective": false,
+    "categories": [
+      "Politics, Law & Debate",
+      "Academic & Professional"
+    ]
+  },
+  {
+    "name": "All-Nighter",
+    "description": "Princeton's first, premier, and only late-night talk show, presenting 6 episodes per year in Frist Theater. Presenting Season 15, hosted by Jack Goodman '27 and co-hosted by Jack Musser '27. _x000D_\nInstagram: @allnighterpton_x000D_\nYouTube: @AllNighterPrinceton",
+    "selective": false,
+    "categories": [
+      "Arts & Performance",
+      "Writing & Media"
+    ]
+  },
+  {
+    "name": "Alliance of Jewish Progressives",
+    "description": "We are a community of left-wing Jewish Princetonians who are committed to ending Israeli occupation and apartheid and ensuring safety and freedom for all in Israel-Palestine and in the world. Our own history of oppression compels us to call on individuals, institutions, and leaders‚Äîparticularly in the Jewish community‚Äîto condemn Israeli apartheid and all forms of injustice. We gather for Shabbat dinners, holiday celebrations, text studies, speaker events, vigils, and rallies. All are welcome.",
     "selective": false,
     "categories": [
       "Culture & Identity",
@@ -17,112 +80,17 @@
     ]
   },
   {
-    "name": "Undergraduate Photography Organization",
-    "description": "The Undergraduate Photography Organization proclaims that it has been founded and is dedicated to promoting and encouraging, amongst its members: _x000D_\nObjectives‚Ä¶ _x000D_\n1. Promote a community where experienced and inexperienced photographers can connect and learn from each other. _x000D_\n2. Teach people how to use cameras and learn new photography techniques. 3. Provide resources and opportunities to explore different art styles. 4. Encourage members to experiment to find their unique style. _x000D_\n5. Create a safe environment for people to express their creativity and to share their artwork. _x000D_\n_x000D_\nGraduate students are also invited to join!",
-    "selective": false,
-    "categories": [
-      "Arts & Performance",
-      "Writing & Media",
-      "Hobbies & Special Interests"
-    ]
-  },
-  {
-    "name": "United World Colleges Club of Princeton",
-    "description": "Welcome to the Princeton United World Colleges Club! We seek to foster a sense of community at Princeton among alumni of the United World College movement, through a variety of different activities.",
-    "selective": false,
-    "categories": [
-      "Culture & Identity",
-      "Community & Support"
-    ]
-  },
-  {
-    "name": "University Press Club",
-    "description": "The University Press Club is a group of freelance journalists based on Princeton's campus that cover local and national stories for outside publications.",
+    "name": "American Institute of Chemical Engineers",
+    "description": "To create a supportive and collaborative community of chemical engineers on campus, get students involved with the department, faculty, and researchers, and prepare and inspire students to be chemical engineers after Princeton_x000D_",
     "selective": true,
     "categories": [
-      "Writing & Media"
-    ]
-  },
-  {
-    "name": "US-China Coalition, Princeton University",
-    "description": "Founded in Spring 2015, the Princeton US-China Coalition (PUCC) seeks to create a transnational coalition of student leaders poised to face the issues at the forefront of US-China policy.  Our vision is to serve as one of many intellectual and cultural links between the United States and China, creating a broad, worldwide coalition of student leaders to foster meaningful dialogue between the two countries.",
-    "selective": false,
-    "categories": [
-      "Politics, Law & Debate"
-    ]
-  },
-  {
-    "name": "Vietnamese Students Association",
-    "description": "To bring Vietnamese culture to the students of Princeton.",
-    "selective": false,
-    "categories": [
-      "Culture & Identity"
-    ]
-  },
-  {
-    "name": "VTone",
-    "description": "Founded in 2011, VTone is Princeton's first and only East Asian music group. \"V\" stands for the Roman numeral 5 and alludes to the pentatonic scale of traditional East Asian music. With our music, we aim to intrigue, inspire, and invigorate a worldly fusion of the arts. _x000D_\n_x000D_\nEvery year, we explore genres ranging from ballads and J-rock to rap and K-pop. In the fall semester, VTone joins in Princeton a cappella tradition and holds an annual Fall Arch Sing to perform original a cappella arrangements, covers, and mash-ups composed by members. In our annual spring show, however, we don't limit ourselves to a cappella; that's what makes VTone unique!",
-    "selective": true,
-    "categories": [
-      "Arts & Performance",
-      "Culture & Identity"
-    ]
-  },
-  {
-    "name": "Whig-Cliosophic Society, American",
-    "description": "The nation's oldest collegiate political, literary, and debate society.",
-    "selective": false,
-    "categories": [
-      "Politics, Law & Debate"
-    ]
-  },
-  {
-    "name": "Wildcats",
-    "description": "The Wildcats are Princeton's boldest treble voice a cappella group. As we are founded on the motto, \"Strong Cats, Strong Voices,‚Äù empowerment is a fundamental element of the Wildcats mission. This organization is open to all Princeton University students interested in supporting our organization‚Äôs mission, regardless of identity, such as race, sex, ethnicity, national origin, or other protected characteristics.",
-    "selective": true,
-    "categories": [
-      "Arts & Performance"
-    ]
-  },
-  {
-    "name": "Women Aren't Funny",
-    "description": "Women Aren't Funny aims to create new comedic content ‚Äì a web series, staged performances, satire publications ‚Äì and encourages women to harness their comedic and creative powers for good.",
-    "selective": false,
-    "categories": [
-      "Arts & Performance",
-      "Writing & Media"
-    ]
-  },
-  {
-    "name": "Women in Computer Science, Princeton",
-    "description": "PWiCS is dedicated to supporting women in computer science through a combination of on-campus mentorship, corporate partnerships, and community outreach.",
-    "selective": false,
-    "categories": [
-      "Culture & Identity",
       "Technology & Engineering",
+      "Science & Research",
       "Academic & Professional"
     ]
   },
   {
-    "name": "Women In Medicine",
-    "description": "The Women in Medicine Club is dedicated to creating an inclusive, supportive community for students interested in pursuing medical careers. Our mission is to empower members through educational and enrichment opportunities, fostering personal and professional growth. We aim to address gender disparities in the health professions by offering mentorship, facilitating critical discussions, and organizing hands-on experiences. By building strong connections and inspiring the next generation of medical leaders, we strive to uplift each other and promote diversity in the medical field.",
-    "selective": false,
-    "categories": [
-      "Culture & Identity",
-      "Health & Medicine",
-      "Academic & Professional"
-    ]
-  },
-  {
-    "name": "WPRB",
-    "description": "WPRB is a community-supported, non-profit 501(c)3, commercially-licensed freeform radio station. While our studios are located on Princeton University‚Äôs campus, we are independently financed and student-managed. Our signal covers a range of approximately 15,000 square miles, serving a population of millions throughout central New Jersey, South Philadelphia, eastern Pennsylvania, Wilmington, DE, and parts of the Jersey Shore. Broadcasting at 14,000 watts of stereo power, our signal is among the strongest in college radio. WPRB‚Äôs live internet stream carries our programming across the country and around the globe.",
-    "selective": false,
-    "categories": [
-      "Writing & Media"
-    ]
-  },
-  {
-    "name": "Young Democratic Socialists of America",
-    "description": "Princeton YDSA is an anti-capitalist group organizing for workplace democracy, political education, labor, social, and ecological justice, and more from a profoundly democratic perspective.",
+    "name": "American Lung Cancer Screening Initiative",
+    "description": "The mission statement of ALCSI shall be to promote awareness for lung cancer screening for individuals at high-risk of developing lung cancer at Princeton University and the larger local community through educational efforts, community outreach, and health literacy engagement. Activities may include advocating for Congress members to support a lung cancer bill, reforming lung cancer screening curriculum at local medical schools, presenting to various stakeholders to build awareness, and working with local health departments to bring actionable change to the local communities._x000D_",
     "selective": false,
     "categories": [
